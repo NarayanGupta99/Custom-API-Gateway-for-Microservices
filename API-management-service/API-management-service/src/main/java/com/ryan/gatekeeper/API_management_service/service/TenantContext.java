@@ -1,0 +1,45 @@
+package com.ryan.gatekeeper.API_management_service.service;
+
+import com.ryan.gatekeeper.API_management_service.entity.Organization;
+import com.ryan.gatekeeper.API_management_service.entity.OrganizationStatus;
+import com.ryan.gatekeeper.API_management_service.exception.ApiEXCEPTION;
+import com.ryan.gatekeeper.API_management_service.repository.OrganizationRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.stereotype.Component;
+
+@Component
+public class TenantContext {
+
+    private final OrganizationRepository organizationRepository;
+
+    public TenantContext(OrganizationRepository organizationRepository) {
+        this.organizationRepository = organizationRepository;
+    }
+
+    public Organization getOrganization() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if(!(authentication instanceof JwtAuthenticationToken)) {
+            throw new ApiEXCEPTION(HttpStatus.FORBIDDEN, "Tenant identity is missing");
+        }
+
+        Long organizationId = ((JwtAuthenticationToken) authentication).getToken()
+                .getClaim("organizationId");
+
+        if(organizationId == null) {
+            throw new ApiEXCEPTION(HttpStatus.FORBIDDEN, "Tenant identity is missing");
+        }
+
+        Organization organization = organizationRepository.findById(organizationId)
+                .orElseThrow(() -> new ApiEXCEPTION(HttpStatus.FORBIDDEN, "Organization does not exist"));
+
+        if(organization.getStatus() != OrganizationStatus.ACTIVE) {
+            throw new ApiEXCEPTION(HttpStatus.FORBIDDEN, "The organization is not active");
+        }
+
+        return organization;
+    }
+}

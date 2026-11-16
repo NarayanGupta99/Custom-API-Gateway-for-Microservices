@@ -1,0 +1,17 @@
+# Build output
+target/
+*.class
+
+# IntelliJ
+.idea/
+*.iml
+out/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
+application-local.properties
