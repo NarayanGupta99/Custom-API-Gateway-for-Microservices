@@ -13,7 +13,7 @@ import java.util.Set;
 @Getter
 @Setter
 @NoArgsConstructor
-public class GatewayRoute {
+public class GatewayRoute {     //Route
 
     private Long id;
     private Long organizationId;

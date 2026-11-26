@@ -21,7 +21,7 @@ public class ManagementApiClient {
     private final String password;
 
     //variables
-    private String token;
+    private String token;    //login ke baad token ko store krna
     private Instant expiresAt;
 
     public ManagementApiClient(@Value("${management.api.base-url}") String baseUrl,
@@ -41,7 +41,7 @@ public class ManagementApiClient {
             if(exception.getStatusCode() != HttpStatus.UNAUTHORIZED) {
                 throw exception;
             }
-            //agar koi iss tarika se exception hua toh  authenticate call krloo
+            //agar koi iss tarika se exception hua toh wapas authenticate call krloo
             authenticate();
             return requestRoutes();
         }
